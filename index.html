@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Contracts</title>
+<style>
+:root{--bg:#0f1722;--card:#18243a;--card2:#1f2f4a;--ink:#e8eef9;--dim:#93a4c3;--acc:#35c2ff;--ok:#3ddc97;--bad:#ff6b6b;--gold:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;background:#0b111b;border-bottom:1px solid #26354f}
+header h1{margin:0;font-size:22px;cursor:pointer}
+header h1 span{color:var(--acc)}
+.stats{display:flex;gap:16px;font-size:14px;color:var(--dim)}
+.stats b{color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid #26354f;border-radius:12px;padding:16px}
+.card.click{cursor:pointer;transition:.15s}
+.card.click:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--acc);margin-right:6px}
+.done{color:var(--ok)}
+h2{margin:0 0 6px}h3{margin:0 0 6px}
+p{margin:6px 0}
+button{background:var(--acc);color:#04121c;border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:var(--card2);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);margin:6px 0;font-weight:500}
+.opt.sel{outline:2px solid var(--acc)}
+.opt.right{outline:2px solid var(--ok)}.opt.wrong{outline:2px solid var(--bad)}
+textarea{width:100%;min-height:230px;background:#0b111b;color:#d6e4ff;border:1px solid #26354f;border-radius:8px;padding:12px;font:14px/1.45 Consolas,monospace;tab-size:2}
+input,select{background:#0b111b;color:var(--ink);border:1px solid #26354f;border-radius:6px;padding:8px;font:15px Consolas,monospace;width:100%}
+label{font-size:13px;color:var(--dim);display:block;margin-top:10px}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0}
+.msg.ok{background:#12372a;border:1px solid var(--ok)}
+.msg.bad{background:#3a1a1f;border:1px solid var(--bad)}
+.msg.info{background:var(--card2)}
+table{width:100%;border-collapse:collapse;font:13px Consolas,monospace}
+td,th{padding:5px 8px;border-bottom:1px solid #26354f;text-align:left;vertical-align:top}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.part{display:flex;justify-content:space-between;gap:8px}
+.back{color:var(--dim);cursor:pointer;font-size:14px;margin-bottom:10px;display:inline-block}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="home">Tech<span>Contracts</span> <small class="small">Intro CS / Tech+ track</small></h1>
+  <div class="stats" id="stats"></div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ============ Contract data — add new contracts by adding objects here ============ */
+const CONTRACTS = [
+ {id:'c1',type:'choice',domain:'IT Concepts',title:'The Mystery Slowdown',client:'Ms. Ortega, Front Office',reward:30,
+  story:'The front-office computer has become painfully slow over the last week. Work out what is going on.',
+  questions:[
+   {q:'The PC also shows a full hard drive. Which is the BEST first fix?',opts:['Buy a new monitor','Delete unneeded files and empty the recycle bin','Unplug the keyboard','Change the wallpaper'],a:1,why:'Free disk space helps the OS use virtual memory and temp files.'},
+   {q:'Ms. Ortega has 40 browser tabs open and little RAM. Which component is under pressure?',opts:['RAM','Power button','Webcam','Speakers'],a:0,why:'RAM holds the programs and tabs currently in use.'},
+   {q:'Which tool shows which programs use the most CPU and memory?',opts:['Notepad','Task Manager','Calculator','Paint'],a:1,why:'Task Manager (Windows) lists running processes and resource use.'}]},
+ {id:'c2',type:'choice',domain:'Infrastructure',title:'Cable Chaos',client:'Mr. Patel, Maker Lab',reward:30,
+  story:'A box of mystery cables landed on your desk. Match each to its job.',
+  questions:[
+   {q:'Which connector is the standard for wired networking?',opts:['HDMI','Ethernet (RJ-45)','3.5mm audio','VGA'],a:1,why:'RJ-45 is the plug used for Ethernet.'},
+   {q:'You need to send video AND audio to a TV over one cable. Pick one.',opts:['HDMI','Ethernet','USB-A to USB-A','Serial'],a:0,why:'HDMI carries digital video and audio together.'},
+   {q:'Which is the fastest common choice for an external hard drive?',opts:['USB 1.1','USB 2.0','USB 3.x','Parallel port'],a:2,why:'USB 3.x is much faster than older USB.'}]},
+ {id:'c3',type:'build',domain:'Infrastructure',title:'Build Gary\'s Gaming PC',client:'Gary, Esports Club',reward:60,
+  story:'Gary needs a PC that can run modern games and store a big library. Stay within budget!',
+  budget:900,need:{CPU:3,RAM:3,GPU:3,Storage:2},
+  parts:{
+   CPU:[['Budget 4-core',90,1],['Mid 6-core',180,2],['Fast 8-core',300,3],['Workstation 16-core',600,4]],
+   RAM:[['8 GB',30,1],['16 GB',55,2],['32 GB',100,3],['64 GB',200,4]],
+   GPU:[['Integrated graphics',0,1],['Entry card',150,2],['Gaming card',350,3],['Flagship card',800,4]],
+   Storage:[['256 GB SSD',30,1],['1 TB SSD',80,2],['2 TB SSD',150,3],['4 TB HDD',90,2]]}},
+ {id:'c4',type:'ip',domain:'Networking',title:'Set Up the Library Wi-Fi Kiosk',client:'Librarian Chen',reward:50,
+  story:'Give the new kiosk a static IP address. The router (gateway) is already 192.168.1.1 and the network is 192.168.1.0/24. Another printer already uses 192.168.1.50.',
+  net:'192.168.1.',gateway:'192.168.1.1',mask:'255.255.255.0',taken:[1,50]},
+ {id:'c5',type:'choice',domain:'Security',title:'The Password Problem',client:'Coach Davis',reward:40,
+  story:'Coach Davis uses the same simple password everywhere. Help him.',
+  questions:[
+   {q:'Which password is the strongest?',opts:['football1','Davis1975','correct-horse-battery-staple-92!','password'],a:2,why:'Length and unpredictability beat clever substitutions.'},
+   {q:'He gets an email: "Your account is locked, click here and enter your password." This is most likely:',opts:['A phishing attack','A software update','A free prize','A backup'],a:0,why:'Urgent links asking for credentials are classic phishing.'},
+   {q:'What adds a second proof of identity when you log in?',opts:['Multi-factor authentication','A longer screen timeout','Dark mode','Bookmarks'],a:0,why:'MFA combines something you know with something you have or are.'}]},
+ {id:'c6',type:'code',domain:'Programming',title:'Greet the Customer',client:'Help Desk',reward:40,
+  story:'The help desk needs a function that greets a customer by name. Write greet(name) that returns "Hello, NAME!" (for example greet("Sam") returns "Hello, Sam!").',
+  fn:'greet',starter:'function greet(name) {\n  // return the greeting\n  \n}',
+  tests:[[['Sam'],'Hello, Sam!'],[['Ava'],'Hello, Ava!'],[[''],'Hello, !']],
+  hint:'Join strings with +  or use a template literal: `Hello, ${name}!`'},
+ {id:'c7',type:'code',domain:'Programming',title:'Total the Invoice',client:'Accounting',reward:60,
+  story:'Write total(prices) that takes a list (array) of numbers and returns their sum. total([5,10,2]) returns 17. An empty list returns 0.',
+  fn:'total',starter:'function total(prices) {\n  let sum = 0;\n  // loop over prices and add each one\n  \n  return sum;\n}',
+  tests:[[[[5,10,2]],17],[[[]],0],[[[1.5,2.5]],4],[[[100]],100]],
+  hint:'Use a for loop:  for (let i = 0; i < prices.length; i++) { ... }'},
+ {id:'c8',type:'code',domain:'Programming',title:'Ticket Triage',client:'IT Dept',reward:80,
+  story:'Tickets have numbers. Write evens(list) that returns only the EVEN numbers, in the same order. evens([1,2,3,4]) returns [2,4].',
+  fn:'evens',starter:'function evens(list) {\n  const result = [];\n  // check each number, keep the even ones\n  \n  return result;\n}',
+  tests:[[[[1,2,3,4]],[2,4]],[[[7,9]],[]],[[[10,20,30]],[10,20,30]],[[[]],[]]],
+  hint:'A number n is even when n % 2 === 0. Use result.push(n) to add it.'},
+ {id:'c9',type:'code',domain:'Programming',title:'Boss Level: Fizz Alert',client:'Network Ops',reward:120,
+  story:'Write fizz(n). If n is divisible by 3 return "Fizz", by 5 return "Buzz", by both return "FizzBuzz", otherwise return the number itself.',
+  fn:'fizz',starter:'function fizz(n) {\n  \n}',
+  tests:[[[3],'Fizz'],[[5],'Buzz'],[[15],'FizzBuzz'],[[7],7],[[30],'FizzBuzz'],[[1],1]],
+  hint:'Check the "both" case first! if (n % 15 === 0) ...'}
+];
+const RANKS=[[0,'Intern'],[60,'Help Desk Tech'],[150,'Field Technician'],[300,'Systems Specialist'],[500,'Senior Engineer']];
+
+/* ============ State ============ */
+const KEY='techContractsSave_v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+S=S||{xp:0,tokens:0,done:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const rank=()=>RANKS.filter(r=>S.xp>=r[0]).pop()[1];
+function stats(){$('stats').innerHTML=`<span>Rank: <b>${rank()}</b></span><span>XP: <b>${S.xp}</b></span><span>Tokens: <b>${S.tokens}</b></span>`}
+function complete(c){
+  if(S.done[c.id])return `<div class="msg ok">Contract complete again — no extra pay on replays.</div>`;
+  S.done[c.id]=true;S.xp+=c.reward;S.tokens+=c.reward;save();stats();
+  return `<div class="msg ok"><b>Contract complete!</b> +${c.reward} XP and +${c.reward} tokens.</div>`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+/* ============ Board ============ */
+function board(){
+  stats();
+  const doneCount=Object.keys(S.done).length;
+  $('app').innerHTML=`<h2>Contract Board</h2><p class="small">${doneCount} of ${CONTRACTS.length} contracts completed. Pick a client and get to work.</p>
+  <div class="grid">${CONTRACTS.map(c=>`<div class="card click" data-id="${c.id}">
+    <span class="tag">${c.domain}</span>${S.done[c.id]?'<span class="done">✔ done</span>':''}
+    <h3>${esc(c.title)}</h3><div class="small">Client: ${esc(c.client)}</div>
+    <p class="small">Reward: ${c.reward} tokens</p></div>`).join('')}</div>
+  <div class="row"><button class="ghost" id="reset">Reset my progress</button></div>`;
+  document.querySelectorAll('.card.click').forEach(el=>el.onclick=()=>open(el.dataset.id));
+  $('reset').onclick=()=>{if(confirm('Erase all progress on this computer?')){S={xp:0,tokens:0,done:{}};save();board()}};
+}
+function open(id){
+  const c=CONTRACTS.find(x=>x.id===id);
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><span class="tag">${c.domain}</span><h2>${esc(c.title)}</h2><div class="small">Client: ${esc(c.client)}</div><p>${esc(c.story)}</p><div id="work"></div><div id="result"></div></div>`;
+  $('back').onclick=board;
+  ({choice,build,ip,code})[c.type](c);
+}
+
+/* ============ Multiple choice ============ */
+function choice(c){
+  const pick=c.questions.map(()=>-1);
+  const w=$('work');
+  w.innerHTML=c.questions.map((q,i)=>`<div><h3>${i+1}. ${esc(q.q)}</h3>${q.opts.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<div class="small" id="why${i}"></div></div>`).join('')+`<div class="row"><button id="sub">Submit answers</button></div>`;
+  w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q;pick[i]=+b.dataset.o;
+    w.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>x.classList.toggle('sel',x===b));
+  });
+  $('sub').onclick=()=>{
+    if(pick.includes(-1)){$('result').innerHTML='<div class="msg info">Answer every question first.</div>';return}
+    let right=0;
+    c.questions.forEach((q,i)=>{
+      const ok=pick[i]===q.a;right+=ok;
+      w.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{x.classList.remove('sel');if(+x.dataset.o===q.a)x.classList.add('right');else if(+x.dataset.o===pick[i])x.classList.add('wrong')});
+      $('why'+i).textContent=q.why;
+    });
+    $('result').innerHTML=right===c.questions.length?complete(c):`<div class="msg bad">${right} of ${c.questions.length} correct. Read the notes above and try again.</div><div class="row"><button class="ghost" onclick="open('${c.id}')">Retry</button></div>`;
+  };
+}
+
+/* ============ PC build ============ */
+function build(c){
+  const sel={};const cats=Object.keys(c.parts);
+  $('work').innerHTML=`<div class="two"><div>${cats.map(k=>`<label>${k}</label><select data-k="${k}"><option value="">— choose —</option>${c.parts[k].map((p,i)=>`<option value="${i}">${p[0]} — $${p[1]}</option>`).join('')}</select>`).join('')}</div>
+  <div><div class="msg info">Budget: <b>$${c.budget}</b><br>Current total: <b id="tot">$0</b></div><p class="small">Tip: read the story. Which parts matter most for gaming? Higher quality costs more.</p></div></div><div class="row"><button id="sub">Deliver the PC</button></div>`;
+  const tot=()=>cats.reduce((s,k)=>s+(sel[k]!==undefined?c.parts[k][sel[k]][1]:0),0);
+  document.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{sel[s.dataset.k]=s.value===''?undefined:+s.value;$('tot').textContent='$'+tot()});
+  $('sub').onclick=()=>{
+    const miss=cats.filter(k=>sel[k]===undefined);
+    if(miss.length){$('result').innerHTML=`<div class="msg info">Still need to choose: ${miss.join(', ')}.</div>`;return}
+    const probs=[];
+    cats.forEach(k=>{if(c.parts[k][sel[k]][2]<c.need[k])probs.push(`${k} is too weak for gaming.`)});
+    if(tot()>c.budget)probs.push(`Over budget by $${tot()-c.budget}.`);
+    $('result').innerHTML=probs.length?`<div class="msg bad"><b>Gary isn't happy:</b><br>${probs.join('<br>')}</div>`:complete(c);
+  };
+}
+
+/* ============ IP config ============ */
+function ip(c){
+  $('work').innerHTML=`<div class="two"><div><label>IP address</label><input id="ipa" placeholder="192.168.1.__">
+  <label>Subnet mask</label><input id="ipm" placeholder="255.255.255.0">
+  <label>Default gateway</label><input id="ipg" placeholder="192.168.1.1"></div>
+  <div class="msg info"><b>Rules of the network</b><br>Network: ${c.net}0 /24<br>Usable hosts: .1 – .254<br>.0 is the network address, .255 is broadcast.<br>No two devices can share an address.</div></div><div class="row"><button id="sub">Apply settings</button></div>`;
+  $('sub').onclick=()=>{
+    const a=$('ipa').value.trim(),m=$('ipm').value.trim(),g=$('ipg').value.trim(),p=[];
+    const valid=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(a);
+    if(!valid)p.push('IP address is not a valid IPv4 address.');
+    else{
+      if(!a.startsWith(c.net))p.push('IP address is not on the 192.168.1.0 network.');
+      else{const h=+a.split('.')[3];
+        if(h===0)p.push('.0 is the network address, not usable.');
+        else if(h===255||h>255)p.push('That host number is not usable (255 = broadcast).');
+        else if(c.taken.includes(h))p.push(`.${h} is already used by another device (IP conflict).`);}
+    }
+    if(m!==c.mask)p.push('Subnet mask is wrong for a /24 network.');
+    if(g!==c.gateway)p.push('Default gateway should be the router address.');
+    $('result').innerHTML=p.length?`<div class="msg bad">${p.join('<br>')}</div>`:complete(c);
+  };
+}
+
+/* ============ Code contracts ============ */
+function workerMain(){
+  self.onmessage=e=>{
+    const {code,fn,tests}=e.data;let out;
+    try{
+      const f=new Function(code+'\nreturn (typeof '+fn+'==="function")?'+fn+':null;')();
+      if(!f)throw new Error('Could not find a function named '+fn);
+      out=tests.map(t=>{
+        try{const got=f(...JSON.parse(JSON.stringify(t[0])));
+          return{args:t[0],exp:t[1],got:got===undefined?'undefined':got,ok:JSON.stringify(got)===JSON.stringify(t[1])}}
+        catch(err){return{args:t[0],exp:t[1],got:'Error: '+err.message,ok:false}}});
+    }catch(err){out={err:err.message}}
+    self.postMessage(out);
+  };
+}
+function runTests(code,fn,tests){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(new Blob(['('+workerMain.toString()+')()'],{type:'text/javascript'}));
+    const w=new Worker(url);
+    const t=setTimeout(()=>{w.terminate();URL.revokeObjectURL(url);res({err:'Your code ran too long — do you have an infinite loop?'})},2000);
+    w.onmessage=e=>{clearTimeout(t);w.terminate();URL.revokeObjectURL(url);res(e.data)};
+    w.onerror=e=>{clearTimeout(t);w.terminate();URL.revokeObjectURL(url);res({err:e.message||'Syntax error in your code'})};
+    w.postMessage({code,fn,tests});
+  });
+}
+function code(c){
+  $('work').innerHTML=`<label>Your code (JavaScript)</label><textarea id="ed" spellcheck="false">${esc(c.starter)}</textarea>
+  <div class="row"><button id="run">Run tests</button><button class="ghost" id="hint">Hint</button><button class="ghost" id="rst">Reset code</button></div><div id="hintbox"></div>`;
+  const ed=$('ed');
+  ed.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end')}};
+  $('hint').onclick=()=>{$('hintbox').innerHTML=`<div class="msg info">${esc(c.hint)}</div>`};
+  $('rst').onclick=()=>{ed.value=c.starter};
+  $('run').onclick=async()=>{
+    $('result').innerHTML='<div class="msg info">Running…</div>';
+    const r=await runTests(ed.value,c.fn,c.tests);
+    if(r.err){$('result').innerHTML=`<div class="msg bad"><b>Error:</b> ${esc(r.err)}</div>`;return}
+    const pass=r.filter(x=>x.ok).length,all=pass===r.length;
+    $('result').innerHTML=`<table><tr><th></th><th>Input</th><th>Expected</th><th>You returned</th></tr>${r.map(x=>`<tr><td>${x.ok?'✔':'✘'}</td><td>${esc(JSON.stringify(x.args).slice(1,-1))}</td><td>${esc(JSON.stringify(x.exp))}</td><td>${esc(JSON.stringify(x.got))}</td></tr>`).join('')}</table>
+    <div class="msg ${all?'ok':'bad'}">${pass} of ${r.length} tests passed.</div>`+(all?complete(c):'');
+  };
+}
+
+$('home').onclick=board;
+board();
+</script>
+</body>
+</html>
