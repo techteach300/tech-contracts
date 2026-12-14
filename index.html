@@ -43,6 +43,13 @@ td,th{padding:5px 8px;border-bottom:1px solid #26354f;text-align:left;vertical-a
 .part{display:flex;justify-content:space-between;gap:8px}
 .back{color:var(--dim);cursor:pointer;font-size:14px;margin-bottom:10px;display:inline-block}
 .small{font-size:13px;color:var(--dim)}
+.meters{display:flex;flex-wrap:wrap;gap:18px;padding:8px 22px;background:#0b111b;border-bottom:1px solid #26354f}
+.meter{font-size:12px;color:var(--dim);min-width:120px}
+.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.mentor{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:10px;padding:10px 14px;margin:12px 0}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#04121c;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.starsbig{font-size:28px;color:var(--gold);letter-spacing:4px}
 </style>
 </head>
 <body>
@@ -50,6 +57,7 @@ td,th{padding:5px 8px;border-bottom:1px solid #26354f;text-align:left;vertical-a
   <h1 id="home">Tech<span>Contracts</span> <small class="small">Intro CS / Tech+ track</small></h1>
   <div class="stats" id="stats"></div>
 </header>
+<div class="meters" id="meters"></div>
 <main id="app"></main>
 
 <script>
@@ -111,16 +119,50 @@ const RANKS=[[0,'Intern'],[60,'Help Desk Tech'],[150,'Field Technician'],[300,'S
 const KEY='techContractsSave_v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-S=S||{xp:0,tokens:0,done:{}};
+S=S||{xp:0,tokens:20,done:{}};S.stars=S.stars||{};S.bought=S.bought||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const rank=()=>RANKS.filter(r=>S.xp>=r[0]).pop()[1];
-function stats(){$('stats').innerHTML=`<span>Rank: <b>${rank()}</b></span><span>XP: <b>${S.xp}</b></span><span>Tokens: <b>${S.tokens}</b></span>`}
-function complete(c){
-  if(S.done[c.id])return `<div class="msg ok">Contract complete again — no extra pay on replays.</div>`;
-  S.done[c.id]=true;S.xp+=c.reward;S.tokens+=c.reward;save();stats();
-  return `<div class="msg ok"><b>Contract complete!</b> +${c.reward} XP and +${c.reward} tokens.</div>`;
+function stats(){
+  $('stats').innerHTML=`<span>Rank: <b>${rank()}</b></span><span>XP: <b>${S.xp}</b></span><span>Tokens: <b>${S.tokens}</b></span>`;
+  const doms=[...new Set(CONTRACTS.map(c=>c.domain))];
+  $('meters').innerHTML=doms.map(d=>{
+    const all=CONTRACTS.filter(c=>c.domain===d),tot=all.reduce((s,c)=>s+c.reward,0),got=all.filter(c=>S.done[c.id]).reduce((s,c)=>s+c.reward,0);
+    return `<div class="meter"><span>${d}</span><div class="bar"><i style="width:${Math.round(100*got/tot)}%"></i></div></div>`}).join('');
 }
+let tries=0;
+function buy(key,cost,html,target){
+  const box=$(target);
+  if(S.bought[key]){box.innerHTML=`<div class="msg info">${html}</div>`;return}
+  if(S.tokens<cost){box.innerHTML=`<div class="msg bad">You need ${cost} tokens for this. Complete contracts to earn more.</div>`;return}
+  S.tokens-=cost;S.bought[key]=true;save();stats();
+  box.innerHTML=`<div class="msg info">${html}</div>`;
+}
+function complete(c){
+  const stars=tries<=1?3:tries<=3?2:1,first=!S.done[c.id];
+  const better=stars>(S.stars[c.id]||0);
+  if(better)S.stars[c.id]=stars;
+  if(first){S.done[c.id]=true;S.xp+=c.reward;S.tokens+=c.reward}
+  save();stats();
+  return `<div class="msg ok"><h3>Contract summary</h3>
+  <div class="starsbig">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <p>Attempts: <b>${tries}</b> &nbsp; Rating: <b>${['','Needs practice','Solid work','Flawless'][stars]}</b></p>
+  <p>${first?`Pay: <b>+${c.reward} XP</b> and <b>+${c.reward} tokens</b>`:'Replay — no extra pay.'}${first||!better?'':' New best rating saved!'}</p>
+  <p class="small"><b>Dana:</b> ${esc(c.debrief||'Nice work. On to the next one.')}</p></div>
+  <div class="row"><button onclick="board()">Back to the board</button></div>`;
+}
+const EXTRA={
+ c1:{mentor:'When something is slow, ask what changed, then check the resources: CPU, RAM and disk.',debrief:'You found the bottleneck instead of guessing. That is what real techs do.',lesson:'<b>Study guide:</b> RAM is short-term memory for programs that are running; storage is long-term. When RAM or disk space runs low the computer slows down. Task Manager (Ctrl+Shift+Esc) shows what is using CPU, memory and disk.'},
+ c2:{mentor:'Look at the shape of the plug and what the device needs to send.',debrief:'Cables are boring until you grab the wrong one. Good match.',lesson:'<b>Study guide:</b> Ethernet (RJ-45) is the wired network plug. HDMI carries digital video and audio together. USB 3.x is far faster than USB 2.0 (about 5 Gbps versus 480 Mbps).'},
+ c3:{mentor:'Spend your money where the job needs it. Gaming leans hard on the graphics card and CPU.',debrief:'On budget and fast enough. Gary will be telling the whole club about you.',lesson:'<b>Study guide:</b> The CPU is the brain, RAM is the workspace, the GPU draws graphics, storage is the library. SSDs are faster than hard drives. Match parts to the job instead of buying the most expensive of everything.'},
+ c4:{mentor:'Count carefully. Which numbers are taken, and what are the network and broadcast addresses?',debrief:'No conflicts and the kiosk is online. Networking is mostly careful addressing.',lesson:'<b>Study guide:</b> An IPv4 address is four numbers from 0 to 255. With mask 255.255.255.0 (/24) the first three numbers name the network and the last one names the device. .0 is the network address, .255 is broadcast, the gateway is the router, and two devices can never share an address.'},
+ c5:{mentor:'Attackers rely on people being hurried and reusing passwords.',debrief:'Coach Davis is now using a passphrase and MFA. That is a real security win.',lesson:'<b>Study guide:</b> Long, unique passphrases beat short clever ones. Never reuse passwords. Phishing messages create urgency and ask for credentials. Multi-factor authentication adds a second proof, like a code from your phone.'},
+ c6:{mentor:'Functions take input and send back a result with return.',debrief:'Your first function is working. Everything bigger is built from pieces like this.',lesson:'<b>Study guide:</b> A function receives values (parameters) and gives one back with return. You can join text with + or with a template literal: `Hello, ${name}!`'},
+ c7:{mentor:'Start with a running total of 0, then add each item once.',debrief:'A loop and an accumulator, the pattern behind lots of real programs.',lesson:'<b>Study guide:</b> A loop repeats code. An accumulator variable starts at 0 and grows: sum = sum + prices[i]. prices.length tells you how many items there are.'},
+ c8:{mentor:'Decide for each item whether to keep it, then build a new list.',debrief:'Filtering data is a huge part of real software. Nicely done.',lesson:'<b>Study guide:</b> The % operator gives the remainder after division. A number is even when n % 2 === 0. result.push(n) adds an item to the end of an array.'},
+ c9:{mentor:'Order matters. Which case is the most specific?',debrief:'Boss defeated. You handled several cases and the order of the checks.',lesson:'<b>Study guide:</b> Use if / else if to test cases in order; the first true one runs. Something divisible by both 3 and 5 is divisible by 15, so check that case first.'}
+};
+CONTRACTS.forEach(c=>Object.assign(c,EXTRA[c.id]));
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
 /* ============ Board ============ */
@@ -134,12 +176,17 @@ function board(){
     <p class="small">Reward: ${c.reward} tokens</p></div>`).join('')}</div>
   <div class="row"><button class="ghost" id="reset">Reset my progress</button></div>`;
   document.querySelectorAll('.card.click').forEach(el=>el.onclick=()=>open(el.dataset.id));
-  $('reset').onclick=()=>{if(confirm('Erase all progress on this computer?')){S={xp:0,tokens:0,done:{}};save();board()}};
+  $('reset').onclick=()=>{if(confirm('Erase all progress on this computer?')){S={xp:0,tokens:20,done:{},stars:{},bought:{}};save();board()}};
 }
 function open(id){
   const c=CONTRACTS.find(x=>x.id===id);
-  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><span class="tag">${c.domain}</span><h2>${esc(c.title)}</h2><div class="small">Client: ${esc(c.client)}</div><p>${esc(c.story)}</p><div id="work"></div><div id="result"></div></div>`;
+  tries=0;
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><span class="tag">${c.domain}</span>${S.stars[c.id]?`<span class="done">${'★'.repeat(S.stars[c.id])} best</span>`:''}<h2>${esc(c.title)}</h2><div class="small">Client: ${esc(c.client)}</div><p>${esc(c.story)}</p>
+  <div class="mentor"><div class="avatar">D</div><div><b>Dana, your mentor</b><br>${esc(c.mentor||'')}</div></div>
+  <div class="row"><button class="ghost" id="guide">Study guide (10 tokens)</button></div><div id="guidebox"></div>
+  <div id="work"></div><div id="result"></div></div>`;
   $('back').onclick=board;
+  $('guide').onclick=()=>buy('g_'+c.id,10,c.lesson,'guidebox');
   ({choice,build,ip,code})[c.type](c);
 }
 
@@ -154,7 +201,7 @@ function choice(c){
   });
   $('sub').onclick=()=>{
     if(pick.includes(-1)){$('result').innerHTML='<div class="msg info">Answer every question first.</div>';return}
-    let right=0;
+    tries++;let right=0;
     c.questions.forEach((q,i)=>{
       const ok=pick[i]===q.a;right+=ok;
       w.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{x.classList.remove('sel');if(+x.dataset.o===q.a)x.classList.add('right');else if(+x.dataset.o===pick[i])x.classList.add('wrong')});
@@ -174,7 +221,7 @@ function build(c){
   $('sub').onclick=()=>{
     const miss=cats.filter(k=>sel[k]===undefined);
     if(miss.length){$('result').innerHTML=`<div class="msg info">Still need to choose: ${miss.join(', ')}.</div>`;return}
-    const probs=[];
+    tries++;const probs=[];
     cats.forEach(k=>{if(c.parts[k][sel[k]][2]<c.need[k])probs.push(`${k} is too weak for gaming.`)});
     if(tot()>c.budget)probs.push(`Over budget by $${tot()-c.budget}.`);
     $('result').innerHTML=probs.length?`<div class="msg bad"><b>Gary isn't happy:</b><br>${probs.join('<br>')}</div>`:complete(c);
@@ -188,7 +235,7 @@ function ip(c){
   <label>Default gateway</label><input id="ipg" placeholder="192.168.1.1"></div>
   <div class="msg info"><b>Rules of the network</b><br>Network: ${c.net}0 /24<br>Usable hosts: .1 – .254<br>.0 is the network address, .255 is broadcast.<br>No two devices can share an address.</div></div><div class="row"><button id="sub">Apply settings</button></div>`;
   $('sub').onclick=()=>{
-    const a=$('ipa').value.trim(),m=$('ipm').value.trim(),g=$('ipg').value.trim(),p=[];
+    tries++;const a=$('ipa').value.trim(),m=$('ipm').value.trim(),g=$('ipg').value.trim(),p=[];
     const valid=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(a);
     if(!valid)p.push('IP address is not a valid IPv4 address.');
     else{
@@ -231,13 +278,13 @@ function runTests(code,fn,tests){
 }
 function code(c){
   $('work').innerHTML=`<label>Your code (JavaScript)</label><textarea id="ed" spellcheck="false">${esc(c.starter)}</textarea>
-  <div class="row"><button id="run">Run tests</button><button class="ghost" id="hint">Hint</button><button class="ghost" id="rst">Reset code</button></div><div id="hintbox"></div>`;
+  <div class="row"><button id="run">Run tests</button><button class="ghost" id="hint">Hint (10 tokens)</button><button class="ghost" id="rst">Reset code</button></div><div id="hintbox"></div>`;
   const ed=$('ed');
   ed.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end')}};
-  $('hint').onclick=()=>{$('hintbox').innerHTML=`<div class="msg info">${esc(c.hint)}</div>`};
+  $('hint').onclick=()=>buy('h_'+c.id,10,esc(c.hint),'hintbox');
   $('rst').onclick=()=>{ed.value=c.starter};
   $('run').onclick=async()=>{
-    $('result').innerHTML='<div class="msg info">Running…</div>';
+    tries++;$('result').innerHTML='<div class="msg info">Running…</div>';
     const r=await runTests(ed.value,c.fn,c.tests);
     if(r.err){$('result').innerHTML=`<div class="msg bad"><b>Error:</b> ${esc(r.err)}</div>`;return}
     const pass=r.filter(x=>x.ok).length,all=pass===r.length;
