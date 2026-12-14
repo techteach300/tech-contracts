@@ -111,7 +111,83 @@ const CONTRACTS = [
   story:'Write fizz(n). If n is divisible by 3 return "Fizz", by 5 return "Buzz", by both return "FizzBuzz", otherwise return the number itself.',
   fn:'fizz',starter:'function fizz(n) {\n  \n}',
   tests:[[[3],'Fizz'],[[5],'Buzz'],[[15],'FizzBuzz'],[[7],7],[[30],'FizzBuzz'],[[1],1]],
-  hint:'Check the "both" case first! if (n % 15 === 0) ...'}
+  hint:'Check the "both" case first! if (n % 15 === 0) ...'},
+ {id:'c10',type:'choice',domain:'IT Concepts',title:'Bits, Bytes and Binary',client:'Mr. Okafor, Science Dept',reward:40,
+  story:'The science department is ordering equipment and needs someone who understands how computers store and measure data.',
+  questions:[
+   {q:'Computers store information using which digits?',opts:['0 and 1','1 through 9','A through F only','0 through 7'],a:0,why:'Binary uses only two digits, 0 and 1, matching off and on.'},
+   {q:'How many bits make one byte?',opts:['4','8','16','1000'],a:1,why:'A byte is 8 bits.'},
+   {q:'Which is the LARGEST amount of storage?',opts:['1 MB','1 KB','1 GB','1 byte'],a:2,why:'Order from small to large: byte, KB, MB, GB, TB.'},
+   {q:'Which lists the basic computing cycle in order?',opts:['Output, storage, input, processing','Input, processing, output, storage','Storage, output, input, power','Processing, power, input, output'],a:1,why:'Input, processing, output and storage are the four basic functions.'}],
+  mentor:'Think of each unit as a step up the ladder: byte, KB, MB, GB, TB.',debrief:'You can talk about data sizes like a pro, which helps when buying storage.',
+  lesson:'<b>Study guide:</b> A bit is a 0 or 1. Eight bits make a byte. Units grow: KB, then MB, then GB, then TB. Computers follow input, processing, output and storage.'},
+ {id:'c11',type:'choice',domain:'Data',title:'The Student Roster',client:'Registrar Lopez',reward:50,
+  story:'The registrar is moving the school roster from paper into a database and needs help understanding how one is organized.',
+  questions:[
+   {q:'In a database table, one row holding all the facts about one student is called a:',opts:['Field','Record','Query','Report'],a:1,why:'A row is a record.'},
+   {q:'A column such as LastName is called a:',opts:['Record','Key','Field','Table'],a:2,why:'A column is a field.'},
+   {q:'Which field should be the primary key so every student can be told apart?',opts:['First name','Grade level','Student ID number','Favorite color'],a:2,why:'A primary key must be unique for every record. IDs are, names and grades are not.'},
+   {q:'A request that asks the database to find specific information is a:',opts:['Firewall','Driver','Query','Patch'],a:2,why:'A query retrieves matching data. SQL is a common query language.'}],
+  mentor:'Tables are grids: rows are things, columns are facts about the things.',debrief:'The roster is organized and searchable. Data skills are in demand everywhere.',
+  lesson:'<b>Study guide:</b> A database stores data in tables. Each row is a record and each column is a field. A primary key is a field with a unique value for every record. A query asks the database a question, for example with SQL.'},
+ {id:'c12',type:'choice',domain:'Software Concepts',title:'Plan Before You Code',client:'Ms. Reyes, App Club',reward:50,
+  story:'The App Club keeps jumping straight into code and getting stuck. Teach them how developers plan and fix programs.',
+  questions:[
+   {q:'A step-by-step set of instructions for solving a problem is a(n):',opts:['Monitor','Cache','Algorithm','Protocol'],a:2,why:'An algorithm is a clear set of steps.'},
+   {q:'Writing the logic in plain language-like steps before real code is called:',opts:['Pseudocode','Encryption','Compiling','Formatting'],a:0,why:'Pseudocode is a planning tool, not a real language.'},
+   {q:'A diagram of boxes and arrows showing the steps of a process is a:',opts:['Spreadsheet','Patch','Motherboard','Flowchart'],a:3,why:'Flowcharts show steps and decisions visually.'},
+   {q:'Finding and fixing errors in code is called:',opts:['Streaming','Debugging','Defragging','Cloning'],a:1,why:'A bug is an error, so removing them is debugging.'},
+   {q:'Which stores a value that can change while a program runs?',opts:['Comment','Header','Keyboard','Variable'],a:3,why:'A variable is a named place to keep a value.'}],
+  mentor:'Plan first. An hour of planning saves hours of debugging.',debrief:'The club now plans before coding. Their projects will thank you.',
+  lesson:'<b>Study guide:</b> An algorithm is a set of steps. Pseudocode and flowcharts are ways to plan one. A variable holds a value that can change. Debugging means finding and fixing errors.'},
+ {id:'c13',type:'choice',domain:'Infrastructure',title:'The Printer Will Not Print',client:'Mr. Brooks, Main Office',reward:50,
+  story:'The office printer says it is offline and a stack of reports is due. Work through it like a professional technician.',
+  questions:[
+   {q:'What is the FIRST step of the troubleshooting method?',opts:['Replace the printer','Identify the problem by asking questions and gathering information','Document everything','Reinstall the operating system'],a:1,why:'Start by identifying the problem. Ask what changed and what error appears.'},
+   {q:'The printer shows offline. Which simple check should you try early?',opts:['Buy new ink','Check power and the cable or network connection','Delete the user account','Format the hard drive'],a:1,why:'Test the easiest, most likely causes first.'},
+   {q:'You have a theory. What comes next?',opts:['Test the theory to confirm the cause','Skip to documenting','Tell everyone it is fixed','Replace every part'],a:0,why:'Establish a theory, then test it.'},
+   {q:'After the printer works again, what should you do last?',opts:['Nothing','Unplug it','Document the findings and the fix','Start over'],a:2,why:'Documentation helps the next technician and you.'}],
+  mentor:'Method beats guessing: identify, theorize, test, fix, verify, document.',debrief:'Printer online, reports on time. The method works on almost any fault.',
+  lesson:'<b>Study guide:</b> Troubleshooting steps: identify the problem, establish a theory of probable cause, test the theory, make a plan and fix it, verify everything works, then document. Check simple things such as power and cables first.'},
+ {id:'c14',type:'choice',domain:'Networking',title:'Who Does What?',client:'Principal Walsh',reward:50,
+  story:'The school is upgrading its network and the principal wants someone to explain what each box in the closet actually does.',
+  questions:[
+   {q:'Which device connects your network to the internet service provider (ISP)?',opts:['Modem','Printer','Speaker','Webcam'],a:0,why:'The modem links your home or school to the ISP.'},
+   {q:'Which device directs traffic between different networks, such as your LAN and the internet?',opts:['Router','Keyboard','Monitor','Power strip'],a:0,why:'Routers forward traffic between networks.'},
+   {q:'Which device connects many wired computers together on the same local network?',opts:['Projector','Switch','Scanner','Mouse'],a:1,why:'A switch connects devices within a LAN.'},
+   {q:'What does DNS do?',opts:['Cools the server room','Translates names like example.com into IP addresses','Stores passwords','Prints pages'],a:1,why:'DNS is the internet phone book for names and addresses.'}],
+  mentor:'Match each box to its one job: modem to the ISP, router between networks, switch inside the network.',debrief:'The principal can finally explain the network closet. Great translation of tech into plain English.',
+  lesson:'<b>Study guide:</b> A modem connects to the ISP. A router moves traffic between networks. A switch connects devices on the same LAN. A wireless access point adds Wi-Fi. DNS turns names into IP addresses.'},
+ {id:'c15',type:'choice',domain:'Security',title:'Backup and Defend',client:'Nurse Kim, Health Office',reward:50,
+  story:'The health office had a scare with a strange file. Help them protect their data and recover if something goes wrong.',
+  questions:[
+   {q:'Malware locks your files and demands payment to unlock them. This is called:',opts:['Ransomware','Freeware','Firmware','Middleware'],a:0,why:'Ransomware holds your data hostage.'},
+   {q:'What is the BEST protection against losing data to ransomware or a failed drive?',opts:['Paying the criminals fast','Regular backups kept separate from the computer','Turning off antivirus','Using one password everywhere'],a:1,why:'Backups let you restore without paying.'},
+   {q:'Why should you install operating system updates promptly?',opts:['They remove your files','They patch known security holes','They make the screen brighter','They are optional decoration'],a:1,why:'Updates fix vulnerabilities attackers already know about.'},
+   {q:'Software that secretly records what you type is a:',opts:['Spreadsheet','Keylogger','Browser tab','Driver'],a:1,why:'Keyloggers steal passwords and other typed information.'}],
+  mentor:'Assume something will fail someday and plan the recovery now.',debrief:'Backups in place and updates on. The health office sleeps better.',
+  lesson:'<b>Study guide:</b> Ransomware locks files for payment. Keep backups separate from the main computer. Install updates quickly because they patch known holes. Keyloggers record typing, which is why antivirus and careful downloads matter.'},
+ {id:'c16',type:'code',domain:'Programming',title:'Find the Biggest Order',client:'Cafeteria Manager',reward:70,
+  story:'Write biggest(list) that returns the largest number in a list of numbers. biggest([3,9,2]) returns 9. The list always has at least one number.',
+  fn:'biggest',starter:'function biggest(list) {\n  let best = list[0];\n  // look at every number and remember the largest\n  \n  return best;\n}',
+  tests:[[[[3,9,2]],9],[[[5]],5],[[[-4,-2,-9]],-2],[[[1,2,3,4,5]],5],[[[10,10,3]],10]],
+  hint:'Loop through the list. If a number is bigger than best, set best to that number.',
+  mentor:'Start by assuming the first item is the biggest, then challenge it.',debrief:'Tracking a best-so-far value is a pattern used in many real programs.',
+  lesson:'<b>Study guide:</b> Keep a variable such as best. Loop through the list, compare each value with best, and update best when you find something larger.'},
+ {id:'c17',type:'code',domain:'Programming',title:'Count the Vowels',client:'English Dept',reward:80,
+  story:'Write countVowels(text) that returns how many vowels (a, e, i, o, u, in upper or lower case) are in the text. countVowels("Education") returns 5.',
+  fn:'countVowels',starter:'function countVowels(text) {\n  let count = 0;\n  // look at each character of the text\n  \n  return count;\n}',
+  tests:[[['hello'],2],[['SKY'],0],[['Education'],5],[[''],0],[['AEIOUaeiou'],10]],
+  hint:'Make the text lower case with text.toLowerCase(), then check each letter with "aeiou".includes(letter).',
+  mentor:'Strings behave like lists of characters. You can loop over them.',debrief:'Processing text is a huge part of real software, from search to spellcheck.',
+  lesson:'<b>Study guide:</b> A string can be looped over letter by letter: text[i] and text.length. toLowerCase() makes comparison easier. "aeiou".includes(ch) is true when ch is a vowel.'},
+ {id:'c18',type:'code',domain:'Programming',title:'Class Average',client:'Mr. Singh, Math',reward:90,
+  story:'Write average(list) that returns the average of a list of numbers. average([2,4,6]) returns 4. An empty list returns 0.',
+  fn:'average',starter:'function average(list) {\n  // handle the empty list first\n  \n  // add up the numbers, then divide by how many there are\n  \n}',
+  tests:[[[[2,4,6]],4],[[[10]],10],[[[]],0],[[[1,2]],1.5],[[[0,0,0,3]],0.75]],
+  hint:'If list.length is 0, return 0 right away. Otherwise sum the numbers and return sum / list.length.',
+  mentor:'Guard against the edge case first, then do the normal work.',debrief:'Handling the empty case is the difference between a toy and reliable software.',
+  lesson:'<b>Study guide:</b> average = total divided by count. Dividing by zero is a problem, so check for an empty list first with if (list.length === 0) return 0;'}
 ];
 const RANKS=[[0,'Intern'],[60,'Help Desk Tech'],[150,'Field Technician'],[300,'Systems Specialist'],[500,'Senior Engineer']];
 
@@ -160,9 +236,10 @@ const EXTRA={
  c6:{mentor:'Functions take input and send back a result with return.',debrief:'Your first function is working. Everything bigger is built from pieces like this.',lesson:'<b>Study guide:</b> A function receives values (parameters) and gives one back with return. You can join text with + or with a template literal: `Hello, ${name}!`'},
  c7:{mentor:'Start with a running total of 0, then add each item once.',debrief:'A loop and an accumulator, the pattern behind lots of real programs.',lesson:'<b>Study guide:</b> A loop repeats code. An accumulator variable starts at 0 and grows: sum = sum + prices[i]. prices.length tells you how many items there are.'},
  c8:{mentor:'Decide for each item whether to keep it, then build a new list.',debrief:'Filtering data is a huge part of real software. Nicely done.',lesson:'<b>Study guide:</b> The % operator gives the remainder after division. A number is even when n % 2 === 0. result.push(n) adds an item to the end of an array.'},
- c9:{mentor:'Order matters. Which case is the most specific?',debrief:'Boss defeated. You handled several cases and the order of the checks.',lesson:'<b>Study guide:</b> Use if / else if to test cases in order; the first true one runs. Something divisible by both 3 and 5 is divisible by 15, so check that case first.'}
+ c9:{boss:true,mentor:'Order matters. Which case is the most specific?',debrief:'Boss defeated. You handled several cases and the order of the checks.',lesson:'<b>Study guide:</b> Use if / else if to test cases in order; the first true one runs. Something divisible by both 3 and 5 is divisible by 15, so check that case first.'}
 };
 CONTRACTS.forEach(c=>Object.assign(c,EXTRA[c.id]));
+CONTRACTS.sort((a,b)=>(a.boss?1:0)-(b.boss?1:0));
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
 /* ============ Board ============ */
