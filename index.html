@@ -263,7 +263,8 @@ function board(){
     <span class="tag">${c.domain}</span>${S.done[c.id]?'<span class="done">✔ done</span>':''}
     <h3>${esc(c.title)}</h3><div class="small">Client: ${esc(c.client)}</div>
     <p class="small">Reward: ${c.reward} tokens</p></div>`).join('')}</div>
-  <div class="row"><button class="ghost" id="reset">Reset my progress</button></div>`;
+  <div class="row"><button id="share">Share my progress</button><button class="ghost" id="reset">Reset my progress</button><button class="ghost" id="tview">Teacher view</button></div>`;
+  $('share').onclick=progress;$('tview').onclick=teacher;
   document.querySelectorAll('.card.click').forEach(el=>el.onclick=()=>open(el.dataset.id));
   $('reset').onclick=()=>{if(confirm('Erase all progress on this computer?')){S={xp:0,tokens:20,done:{},stars:{},bought:{}};save();board()}};
 }
@@ -481,8 +482,56 @@ function cli(c){
   refresh();inp.focus();
 }
 
+/* ============ Progress code (student) and class view (teacher) ============ */
+const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
+function encode(){const o={v:1,n:S.name||'',x:S.xp,s:S.stars,d:Object.keys(S.done)};return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function decode(t){try{const o=JSON.parse(decodeURIComponent(escape(atob(t.trim()))));return o&&o.v===1&&typeof o.x==='number'?o:null}catch(e){return null}}
+function progress(){
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><h2>Share my progress</h2>
+  <p>Type the name your teacher asked for, then copy the code below and send it to your teacher. The code holds only your name, XP and contract results.</p>
+  <label>Name or nickname</label><input id="nm" maxlength="30" value="${esc(S.name||'')}">
+  <label>Your progress code</label><textarea id="pcode" readonly style="min-height:90px"></textarea>
+  <div class="row"><button id="cp">Copy code</button></div><div id="cpmsg"></div></div>`;
+  $('back').onclick=board;
+  const fill=()=>{S.name=$('nm').value.trim();save();$('pcode').value=encode()};
+  $('nm').oninput=fill;fill();
+  $('cp').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('pcode').value);$('cpmsg').innerHTML='<div class="msg ok">Copied! Paste it where your teacher asked.</div>'}
+    catch(e){$('pcode').select();$('cpmsg').innerHTML='<div class="msg info">Press Ctrl+C to copy the selected code.</div>'}
+  };
+}
+function teacher(){
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><h2>Teacher view</h2>
+  <p>Paste one student progress code per line. Nothing is uploaded; everything stays in this browser.</p>
+  <textarea id="tc" style="min-height:120px" placeholder="Paste codes here, one per line"></textarea>
+  <div class="row"><button id="tload">Show class progress</button><button class="ghost" id="tcsv" disabled>Download CSV</button></div><div id="tout"></div></div>`;
+  $('back').onclick=board;
+  let rows=[];
+  $('tload').onclick=()=>{
+    const lines=$('tc').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    rows=[];let bad=0;
+    lines.forEach(l=>{const o=decode(l);o?rows.push(o):bad++});
+    if(!rows.length){$('tout').innerHTML=`<div class="msg bad">${bad?'None of those codes could be read.':'Paste at least one code.'}</div>`;$('tcsv').disabled=true;return}
+    rows.sort((a,b)=>(a.n||'').localeCompare(b.n||''));
+    const head=CONTRACTS.map(c=>`<th title="${esc(c.title)}">${esc(c.id.replace('c',''))}</th>`).join('');
+    const body=rows.map(o=>`<tr><td>${esc(o.n||'(no name)')}</td><td>${rankOf(o.x)}</td><td>${o.x}</td><td>${(o.d||[]).length}/${CONTRACTS.length}</td>${CONTRACTS.map(c=>`<td>${(o.d||[]).includes(c.id)?'★'.repeat((o.s||{})[c.id]||1):'–'}</td>`).join('')}</tr>`).join('');
+    const pct=CONTRACTS.map(c=>`<td>${Math.round(100*rows.filter(o=>(o.d||[]).includes(c.id)).length/rows.length)}%</td>`).join('');
+    $('tout').innerHTML=`${bad?`<div class="msg info">${bad} line(s) could not be read and were skipped.</div>`:''}
+    <div style="overflow-x:auto"><table><tr><th>Student</th><th>Rank</th><th>XP</th><th>Done</th>${head}</tr>${body}<tr><td colspan="4"><b>Class completion</b></td>${pct}</tr></table></div>
+    <p class="small">Column numbers match contracts; hover a number to see the title. Stars show each student's best rating.</p>
+    <table>${CONTRACTS.map(c=>`<tr><td>${c.id.replace('c','')}</td><td>${esc(c.title)}</td><td>${c.domain}</td></tr>`).join('')}</table>`;
+    $('tcsv').disabled=false;
+  };
+  $('tcsv').onclick=()=>{
+    const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+    const lines=[['Student','Rank','XP','Completed',...CONTRACTS.map(c=>c.title)].map(q).join(',')];
+    rows.forEach(o=>lines.push([o.n||'',rankOf(o.x),o.x,(o.d||[]).length,...CONTRACTS.map(c=>(o.d||[]).includes(c.id)?(o.s||{})[c.id]||1:'')].map(q).join(',')));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='tech-contracts-progress.csv';a.click();
+  };
+}
+
 $('home').onclick=board;
-board();
+if(location.hash==='#teacher')teacher();else board();
 </script>
 </body>
 </html>
