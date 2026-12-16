@@ -254,6 +254,43 @@ CONTRACTS.forEach(c=>Object.assign(c,EXTRA[c.id]));
 CONTRACTS.sort((a,b)=>(a.boss?1:0)-(b.boss?1:0));
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
+/* ============ Tech+ alignment ============ */
+const TD={ '1.0':'IT Concepts and Terminology','2.0':'Infrastructure','3.0':'Applications and Software','4.0':'Software Development Concepts','5.0':'Data and Database Fundamentals','6.0':'Security'};
+const STD={
+ c1:[['1.0','Troubleshooting methodology'],['2.0','Computer components and resources']],
+ c2:[['2.0','Ports, connectors and cables']],
+ c3:[['2.0','Computer components and choosing hardware for a need']],
+ c4:[['2.0','Networking: IP addressing, mask, gateway']],
+ c5:[['6.0','Passwords, phishing and multi-factor authentication']],
+ c6:[['4.0','Programming concepts: functions and return values']],
+ c7:[['4.0','Programming concepts: loops and variables']],
+ c8:[['4.0','Programming concepts: conditionals and arrays']],
+ c9:[['4.0','Programming concepts: conditional logic and order of tests']],
+ c10:[['1.0','Notational systems and units of measure']],
+ c11:[['5.0','Data, records, fields and tables']],
+ c12:[['4.0','Planning: algorithms, pseudocode and flowcharts']],
+ c13:[['1.0','Troubleshooting methodology'],['2.0','Peripherals and printers']],
+ c14:[['2.0','Networking devices and their roles']],
+ c15:[['6.0','Backups, malware defense and security best practices']],
+ c16:[['4.0','Programming concepts: loops and comparisons']],
+ c17:[['4.0','Programming concepts: strings and loops']],
+ c18:[['4.0','Programming concepts: accumulators and division']],
+ c19:[['2.0','Networking: configuring and testing a connection'],['1.0','Troubleshooting methodology']]
+};
+const stdLine=c=>(STD[c.id]||[]).map(t=>`${t[0]} ${esc(TD[t[0]])}: ${esc(t[1])}`).join(' &nbsp;|&nbsp; ');
+function standards(){
+  const mine=id=>S.done[id]?'✔':'–';
+  const doms=Object.keys(TD).map(d=>{
+    const items=[];CONTRACTS.forEach(c=>(STD[c.id]||[]).forEach(t=>{if(t[0]===d)items.push([c,t[1]])}));
+    const done=items.filter(i=>S.done[i[0].id]).length;
+    return `<h3>${d} ${esc(TD[d])}${items.length?` <span class="small">(${done}/${items.length} done)</span>`:''}</h3>`+
+      (items.length?`<table>${items.map(i=>`<tr><td>${mine(i[0].id)}</td><td>${esc(i[0].title)}</td><td>${esc(i[1])}</td></tr>`).join('')}</table>`
+      :'<p class="small">No contracts yet for this domain. Candidates for future contracts: operating systems, file types, productivity software.</p>');
+  }).join('');
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><h2>Standards map</h2>
+  <p class="small">Contracts grouped by the six domains of CompTIA Tech+ (FC0-U71). This is a topic-level map I wrote from the published domain names; check it against the current official exam objectives before using it for formal documentation. State standards are not mapped yet.</p>${doms}</div>`;
+  $('back').onclick=board;
+}
 /* ============ Board ============ */
 function board(){
   stats();
@@ -263,15 +300,15 @@ function board(){
     <span class="tag">${c.domain}</span>${S.done[c.id]?'<span class="done">✔ done</span>':''}
     <h3>${esc(c.title)}</h3><div class="small">Client: ${esc(c.client)}</div>
     <p class="small">Reward: ${c.reward} tokens</p></div>`).join('')}</div>
-  <div class="row"><button id="share">Share my progress</button><button class="ghost" id="reset">Reset my progress</button><button class="ghost" id="tview">Teacher view</button></div>`;
-  $('share').onclick=progress;$('tview').onclick=teacher;
+  <div class="row"><button id="share">Share my progress</button><button class="ghost" id="reset">Reset my progress</button><button class="ghost" id="stdmap">Standards map</button><button class="ghost" id="tview">Teacher view</button></div>`;
+  $('share').onclick=progress;$('tview').onclick=teacher;$('stdmap').onclick=standards;
   document.querySelectorAll('.card.click').forEach(el=>el.onclick=()=>open(el.dataset.id));
   $('reset').onclick=()=>{if(confirm('Erase all progress on this computer?')){S={xp:0,tokens:20,done:{},stars:{},bought:{}};save();board()}};
 }
 function open(id){
   const c=CONTRACTS.find(x=>x.id===id);
   tries=0;
-  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><span class="tag">${c.domain}</span>${S.stars[c.id]?`<span class="done">${'★'.repeat(S.stars[c.id])} best</span>`:''}<h2>${esc(c.title)}</h2><div class="small">Client: ${esc(c.client)}</div><p>${esc(c.story)}</p>
+  $('app').innerHTML=`<span class="back" id="back">← Back to board</span><div class="card"><span class="tag">${c.domain}</span>${S.stars[c.id]?`<span class="done">${'★'.repeat(S.stars[c.id])} best</span>`:''}<h2>${esc(c.title)}</h2><div class="small">Client: ${esc(c.client)}</div><div class="small">Tech+ skills: ${stdLine(c)}</div><p>${esc(c.story)}</p>
   <div class="mentor"><div class="avatar">D</div><div><b>Dana, your mentor</b><br>${esc(c.mentor||'')}</div></div>
   <div class="row"><button class="ghost" id="guide">Study guide (10 tokens)</button></div><div id="guidebox"></div>
   <div id="work"></div><div id="result"></div></div>`;
@@ -519,7 +556,7 @@ function teacher(){
     $('tout').innerHTML=`${bad?`<div class="msg info">${bad} line(s) could not be read and were skipped.</div>`:''}
     <div style="overflow-x:auto"><table><tr><th>Student</th><th>Rank</th><th>XP</th><th>Done</th>${head}</tr>${body}<tr><td colspan="4"><b>Class completion</b></td>${pct}</tr></table></div>
     <p class="small">Column numbers match contracts; hover a number to see the title. Stars show each student's best rating.</p>
-    <table>${CONTRACTS.map(c=>`<tr><td>${c.id.replace('c','')}</td><td>${esc(c.title)}</td><td>${c.domain}</td></tr>`).join('')}</table>`;
+    <table>${CONTRACTS.map(c=>`<tr><td>${c.id.replace('c','')}</td><td>${esc(c.title)}</td><td>${c.domain}</td><td>${stdLine(c)}</td></tr>`).join('')}</table>`;
     $('tcsv').disabled=false;
   };
   $('tcsv').onclick=()=>{
